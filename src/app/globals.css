@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Đỏ rượu vang (burgundy) chủ đạo, nền ngà, điểm nhấn vàng đồng */
+    --background: 36 38% 97%;
+    --foreground: 345 30% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 345 30% 12%;
+    --primary: 344 66% 30%;
+    --primary-foreground: 36 38% 97%;
+    --secondary: 30 20% 94%;
+    --secondary-foreground: 344 30% 22%;
+    --muted: 30 16% 94%;
+    --muted-foreground: 340 8% 40%;
+    --accent: 38 70% 90%;
+    --accent-foreground: 30 80% 20%;
+    --gold: 38 78% 52%;
+    --gold-foreground: 30 80% 14%;
+    --mint: 158 55% 34%;
+    --mint-foreground: 0 0% 100%;
+    --sidebar: 344 62% 20%;
+    --sidebar-foreground: 36 38% 94%;
+    --destructive: 0 70% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 30 14% 88%;
+    --input: 30 14% 84%;
+    --ring: 344 66% 38%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  :focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
+}
+
+@layer utilities {
+  .scrollbar-thin { scrollbar-width: thin; }
+  .text-balance { text-wrap: balance; }
+}
+
+/* Ẩn nút chỉ báo của Next.js ở chế độ dev */
+nextjs-portal { display: none !important; }
+
+/* Hiệu ứng nổi nhẹ cho các thẻ trang trí ở màn hình đăng nhập */
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.float-slow { animation: float-y 6s ease-in-out infinite; }
+.float-slower { animation: float-y 7.5s ease-in-out infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .float-slow, .float-slower { animation: none; } }
