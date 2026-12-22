@@ -55,7 +55,7 @@ export function MediaUploader({ kind, label, hint, multiple = true, onUploaded, 
   };
 
   const start = async (files: FileList | File[]) => {
-    const list = Array.from(files);
+    const list = Array.from(files).sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric: true }));
     // Tải tuần tự để không làm nghẽn mạng khi đăng nhiều video lớn
     for (const f of list) await run(f);
     onDone?.();

@@ -2047,3 +2047,61 @@ create policy "documents_read" on storage.objects for select to authenticated
     public.is_admin()
     or (storage.foldername(name))[1] = auth.uid()::text
     or exists (select 1 from public.documents d where d.storage_path = storage.objects.name and d.is_published)));
+
+-- 0009: Đề thi dạng bảng: chương/chủ đề và số thứ tự
+alter table public.documents
+  add column if not exists chapter text check (char_length(chapter) <= 150),
+  add column if not exists sort_order int check (sort_order > 0);
+create index if not exists documents_chapter_idx on public.documents(subject_id, chapter, sort_order);
+
+-- 0010: Đề thi theo chương chỉ dành cho admin và tài khoản đã duyệt
+drop policy if exists documents_exam_member on public.documents;
+create policy documents_exam_member on public.documents as restrictive for select to authenticated
+  using (chapter is null or public.is_member());
+drop policy if exists documents_exam_insert on public.documents;
+create policy documents_exam_insert on public.documents as restrictive for insert to authenticated
+  with check (chapter is null or public.is_member());
+
+-- 0011: Chỉ admin đăng đề thi; Tài liệu chung không lẫn đề thi
+drop policy if exists documents_exam_member on public.documents;
+create policy documents_exam_member on public.documents as restrictive for select to authenticated
+  using (chapter is null or public.is_member());
+drop policy if exists documents_exam_insert on public.documents;
+create policy documents_exam_insert on public.documents as restrictive for insert to authenticated
+  with check (chapter is null or public.is_admin());
+do $$
+declare f text;
+begin
+  select pg_get_functiondef('public.search_documents(text,uuid,uuid,int,int)'::regprocedure) into f;
+  if position('d.chapter is null' in f) = 0 then
+    execute replace(f, 'where d.is_published', 'where d.is_published and d.chapter is null');
+  end if;
+end $$;
+
+-- 0012: File đáp án cho đề thi
+alter table public.documents
+  add column if not exists answer_path text,
+  add column if not exists answer_name text;
+
+drop policy if exists documents_answer_insert on public.documents;
+create policy documents_answer_insert on public.documents as restrictive for insert to authenticated
+  with check (answer_path is null or public.is_admin());
+
+drop policy if exists "documents_read" on storage.objects;
+create policy "documents_read" on storage.objects for select to authenticated
+  using (bucket_id = 'documents' and (
+    public.is_admin()
+    or (storage.foldername(name))[1] = auth.uid()::text
+    or exists (select 1 from public.documents d
+               where d.is_published and storage.objects.name in (d.storage_path, d.answer_path))));
+
+-- Để chức năng dọn file không xóa nhầm đáp án
+do $$
+declare f text;
+begin
+  if to_regprocedure('public.orphan_storage_objects()') is null then return; end if;
+  select pg_get_functiondef('public.orphan_storage_objects()'::regprocedure) into f;
+  if position('d.answer_path' in f) = 0 then
+    execute replace(f, 'd.storage_path = o.name', 'o.name in (d.storage_path, d.answer_path)');
+  end if;
+end $$;

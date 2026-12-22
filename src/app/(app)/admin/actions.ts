@@ -297,10 +297,10 @@ export async function setDocumentPublishedAction(id: string, published: boolean)
 export async function deleteDocumentAction(id: string): Promise<R> {
   const sb = await ctx();
   if (!uuid.safeParse(id).success) return fail("Mã không hợp lệ");
-  const { data } = await sb.from("documents").select("storage_path").eq("id", id).maybeSingle();
+  const { data } = await sb.from("documents").select("storage_path,answer_path").eq("id", id).maybeSingle();
   const { error } = await sb.from("documents").delete().eq("id", id);
   if (error) return fail("Không xóa được");
-  if (data) await removeFiles("documents", [data.storage_path as string]);
+  if (data) await removeFiles("documents", [data.storage_path, data.answer_path].filter(Boolean) as string[]);
   refresh(); return ok();
 }
 

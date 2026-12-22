@@ -55,3 +55,24 @@ nextjs-portal { display: none !important; }
 .float-slow { animation: float-y 6s ease-in-out infinite; }
 .float-slower { animation: float-y 7.5s ease-in-out infinite reverse; }
 @media (prefers-reduced-motion: reduce) { .float-slow, .float-slower { animation: none; } }
+
+.brand-shine { background: linear-gradient(100deg, #7a1a33 20%, #d99a1b 45%, #e0456b 55%, #7a1a33 80%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: brand-shine 3.5s linear infinite; filter: drop-shadow(0 0 6px rgb(217 154 27 / .35)); }
+.brand-shine-light { background-image: linear-gradient(100deg, #ffd666 20%, #fff 45%, #ff9ab5 55%, #ffd666 80%); }
+@keyframes brand-shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .brand-shine { animation: none; } }
+
+/* Hiệu ứng nổi khi rê chuột hoặc chạm vào các nút chọn */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  button:not(:disabled), summary, nav a, main a[class*="rounded"], label[class*="cursor-pointer"] {
+    transition: translate .18s ease, box-shadow .18s ease, filter .18s ease;
+  }
+  button:not(:disabled):hover, summary:hover, nav a:hover, main a[class*="rounded"]:hover, label[class*="cursor-pointer"]:hover {
+    translate: 0 -3px;
+    box-shadow: 0 8px 18px rgb(122 26 51 / .22);
+    filter: brightness(1.04);
+  }
+  button:not(:disabled):active, summary:active, nav a:active, main a[class*="rounded"]:active, label[class*="cursor-pointer"]:active {
+    translate: 0 0;
+    box-shadow: 0 2px 6px rgb(122 26 51 / .2);
+  }
+}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpenCheck, CheckCircle2, Clock, FileText, Megaphone, NotebookPen, PlayCircle, Timer, Video } from "lucide-react";
+import { BookOpenCheck, CheckCircle2, Clock, FileText, Megaphone, PlayCircle, Video, NotebookPen } from "lucide-react";
 import { CountdownBar } from "@/components/dashboard/countdown-bar";
 import { WeeklyChart } from "@/components/dashboard/weekly-chart";
 import { Card, CardContent, CardHeader, CardTitle, EmptyState } from "@/components/ui/card";
@@ -15,8 +15,6 @@ type LessonJoin = { id: string; title: string; created_at: string; chapters: { n
 const TILES = [
   { href: "/courses", label: "Khóa học", hint: "Video bài giảng", icon: BookOpenCheck },
   { href: "/documents", label: "Tài liệu chung", hint: "Xem và tải về", icon: FileText },
-  { href: "/timer", label: "Bấm giờ thi", hint: "Luyện làm đề", icon: Timer },
-  { href: "/notebook", label: "Sổ tay", hint: "Ghi chú của bạn", icon: NotebookPen },
 ];
 
 export default async function DashboardPage() {
@@ -75,7 +73,7 @@ export default async function DashboardPage() {
 
       <CountdownBar items={cd.data ?? []} />
 
-      <section aria-label="Lối tắt" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <section aria-label="Lối tắt" className="grid grid-cols-2 gap-3 lg:grid-cols-2">
         {TILES.map(({ href, label, hint, icon: Icon }) => (
           <Link key={href} href={href} className="group rounded-xl border bg-card p-4 shadow-soft transition hover:-translate-y-0.5 hover:border-primary/40">
             <span className="grid h-10 w-10 place-items-center rounded-lg bg-accent text-accent-foreground group-hover:bg-primary group-hover:text-primary-foreground"><Icon className="h-5 w-5" aria-hidden /></span>

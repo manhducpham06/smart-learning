@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+import { HolidayEffects } from "@/components/holiday-effects";
+import { ClickSound } from "@/components/click-sound";
 
 const font = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
@@ -11,7 +13,8 @@ const font = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Smart Learning", template: "%s · Smart Learning" },
+  title: { default: "TaiLieuOnThi", template: "%s · TaiLieuOnThi" },
+  authors: [{ name: "ManhDucPham" }],
   description: "Học online: video bài giảng, tài liệu và bài tập theo từng lớp, từng chương.",
 };
 
@@ -26,6 +29,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="vi" className={font.variable}>
       <body className="min-h-screen font-sans">
         {children}
+        <ClickSound />
+        <HolidayEffects />
         <Toaster position="top-right" richColors closeButton />
       </body>
     </html>

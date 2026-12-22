@@ -58,7 +58,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div>
-      <PageHeader title="Tài liệu chung" description="Kho tài liệu do mọi người cùng đóng góp. Ai cũng xem và tải được." actions={<ContributeForm subjects={subjects} exams={exams} />} />
+      <PageHeader title="Tài liệu chung" description="Tài liệu do người dùng đóng góp. Ai cũng đăng, xem và tải được. Đề thi chính thức nằm ở mục “Đề thi theo chương”." actions={<ContributeForm subjects={subjects} exams={exams} />} />
 
       <div className="space-y-3">
         <Suspense><DocSearch /></Suspense>

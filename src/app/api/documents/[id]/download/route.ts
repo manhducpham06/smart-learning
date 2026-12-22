@@ -16,12 +16,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const inline = new URL(request.url).searchParams.get("inline") === "1";
   const supabase = await createClient();
-  const { data: doc } = await supabase.from("documents").select("id,storage_path,file_name").eq("id", id).maybeSingle();
-  if (!doc) return NextResponse.json({ error: "Không tìm thấy tài liệu" }, { status: 404 });
+  const answer = new URL(request.url).searchParams.get("answer") === "1";
+  const { data: row } = await supabase.from("documents").select(answer ? "storage_path:answer_path,file_name:answer_name" : "storage_path,file_name").eq("id", id).maybeSingle();
+  const doc = row as { storage_path: string | null; file_name: string } | null;
+  if (!doc?.storage_path) return NextResponse.json({ error: "Không tìm thấy tài liệu" }, { status: 404 });
 
   const { data, error } = await supabase.storage.from("documents").createSignedUrl(doc.storage_path, 300, inline ? undefined : { download: doc.file_name });
   if (error || !data) return NextResponse.json({ error: "Không tạo được liên kết tải" }, { status: 500 });
 
-  if (!inline) await supabase.rpc("increment_download", { p_id: id });
+  if (!inline && !answer) await supabase.rpc("increment_download", { p_id: id });
   return NextResponse.redirect(data.signedUrl);
 }
