@@ -103,3 +103,25 @@ export async function setAnswerAction(id: string, path: string, fileName: string
   revalidatePath("/exams");
   return { ok: true };
 }
+
+/** Admin: tính lại số trang cho các PDF còn thiếu (mỗi lần tối đa 5 file để không quá thời gian). */
+export async function backfillPageCountsAction(): Promise<{ ok: true; updated: number; remaining: number } | { ok: false; error: string }> {
+  const { profile } = await requireUser();
+  if (profile.role !== "admin") return { ok: false, error: "Chỉ quản trị viên được cập nhật" };
+  const sb = await createClient();
+  const { data, error } = await sb.from("documents").select("id,storage_path,extracted_text").eq("file_ext", "pdf").is("page_count", null).limit(5);
+  if (error) return { ok: false, error: "Không đọc được danh sách tài liệu" };
+  let updated = 0;
+  for (const doc of data ?? []) {
+    const { text, pages } = await extractText(sb, "documents", doc.storage_path as string, "pdf");
+    if (pages == null) continue;
+    const patch: { page_count: number; extracted_text?: string } = { page_count: pages };
+    if (text && !doc.extracted_text) patch.extracted_text = text;
+    const { error: e } = await sb.from("documents").update(patch).eq("id", doc.id);
+    if (!e) updated++;
+  }
+  const { count } = await sb.from("documents").select("id", { count: "exact", head: true }).eq("file_ext", "pdf").is("page_count", null);
+  revalidatePath("/exams");
+  revalidatePath("/documents");
+  return { ok: true, updated, remaining: count ?? 0 };
+}

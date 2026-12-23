@@ -90,17 +90,33 @@ export async function extractText(
       const res = await fetch(data.signedUrl);
       if (!res.ok) return { text: null, pages: null };
       const buf = new Uint8Array(await res.arrayBuffer());
-      const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-      const doc = await pdfjs.getDocument({ data: buf, useSystemFonts: true, isEvalSupported: false }).promise;
-      let text = "";
-      for (let p = 1; p <= doc.numPages && text.length < LIMIT; p++) {
-        const page = await doc.getPage(p);
-        const content = await page.getTextContent();
-        text += content.items.map((it) => ("str" in it ? it.str : "")).join(" ") + "\n";
+
+      // Đếm trang bằng pdf-lib (thuần JavaScript, chạy ổn trên Vercel), tách riêng khỏi việc trích văn bản
+      let pages: number | null = null;
+      try {
+        const { PDFDocument } = await import("pdf-lib");
+        pages = (await PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false, throwOnInvalidObject: false })).getPageCount();
+      } catch {
+        // Không đếm được bằng pdf-lib thì thử bằng pdfjs bên dưới
       }
-      const pages = doc.numPages;
-      await doc.destroy();
-      return { text: text.replace(/\u0000/g, "").slice(0, LIMIT) || null, pages };
+
+      let text: string | null = null;
+      try {
+        const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+        const doc = await pdfjs.getDocument({ data: buf, useSystemFonts: true, isEvalSupported: false }).promise;
+        let all = "";
+        for (let p = 1; p <= doc.numPages && all.length < LIMIT; p++) {
+          const page = await doc.getPage(p);
+          const content = await page.getTextContent();
+          all += content.items.map((it) => ("str" in it ? it.str : "")).join(" ") + "\n";
+        }
+        pages ??= doc.numPages;
+        await doc.destroy();
+        text = all.replace(/\u0000/g, "").slice(0, LIMIT) || null;
+      } catch {
+        // Không trích được văn bản thì thôi, vẫn giữ số trang
+      }
+      return { text, pages };
     }
   } catch {
     // Trích xuất thất bại không được làm hỏng việc đăng tài liệu

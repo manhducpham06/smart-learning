@@ -4,6 +4,7 @@ import { isMember, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Đề thi theo chương" };
+export const maxDuration = 60;
 
 export default async function ExamsPage() {
   const { user, profile } = await requireUser();

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { MediaUploader } from "@/components/admin/media-uploader";
 import { DeleteDocButton } from "@/components/documents/delete-doc-button";
 import { Input, Label, Select } from "@/components/ui/input";
-import { addDocumentAction, setAnswerAction, setExamPlaceAction } from "@/app/(app)/documents/actions";
+import { addDocumentAction, backfillPageCountsAction, setAnswerAction, setExamPlaceAction } from "@/app/(app)/documents/actions";
 import { canPreviewInline, getExt, validateDocumentFile } from "@/lib/files";
 import { initUpload, putWithProgress } from "@/lib/upload-client";
 import { formatBytes, formatDate } from "@/lib/utils";
@@ -114,6 +114,29 @@ export function ExamTable({ docs, cats, userId, isAdmin }: { docs: Exam[]; cats:
   };
   const button = "rounded-md border px-3 py-1.5 text-xs hover:bg-secondary disabled:opacity-50";
 
+  // Admin: cập nhật số trang cho các PDF đã tải lên trước đó mà chưa có số trang
+  const missingPages = docs.filter((d) => d.file_ext === "pdf" && d.page_count == null).length;
+  const [counting, setCounting] = useState(false);
+  const fixPages = async () => {
+    setCounting(true);
+    try {
+      for (let round = 0; round < 10; round++) {
+        const r = await backfillPageCountsAction();
+        if (!r.ok) return void toast.error(r.error);
+        if (r.remaining === 0 || r.updated === 0) {
+          if (r.remaining > 0) toast.error(`Còn ${r.remaining} file không đọc được số trang`);
+          else toast.success("Đã cập nhật số trang");
+          break;
+        }
+      }
+      router.refresh();
+    } catch {
+      toast.error("Không cập nhật được, hãy thử lại");
+    } finally {
+      setCounting(false);
+    }
+  };
+
   const options = (list: Cat[], first: string) => (<><option value="">{first}</option>{list.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</>);
 
   return (
@@ -132,6 +155,13 @@ export function ExamTable({ docs, cats, userId, isAdmin }: { docs: Exam[]; cats:
           onDone={() => router.refresh()}
         />
       </details>}
+
+      {isAdmin && missingPages > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold bg-accent/40 p-3 text-sm">
+          <span>{missingPages} đề PDF chưa có số trang.</span>
+          <button type="button" disabled={counting} onClick={fixPages} className="rounded-md border bg-card px-3 py-1.5 text-xs font-medium hover:bg-secondary disabled:opacity-50">{counting ? "Đang cập nhật…" : "Cập nhật số trang"}</button>
+        </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Input aria-label="Tìm đề" placeholder="Tìm tên đề hoặc chương…" value={q} onChange={(e) => setQ(e.target.value)} />
