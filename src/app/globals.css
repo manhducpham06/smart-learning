@@ -86,3 +86,14 @@ nextjs-portal { display: none !important; }
 
 /* Ô trong lưới được phép co lại, chữ dài không kéo rộng cả trang */
 .grid > * { min-width: 0; }
+
+/* Hiệu ứng cho biểu tượng Facebook, Zalo ở màn hình đăng nhập */
+.social-float { animation: social-float 3.2s ease-in-out infinite; }
+.social-halo { background: var(--halo); opacity: 0; animation: social-pulse 2.4s ease-out infinite; }
+.social-shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .55) 50%, transparent 65%); transform: translateX(-120%); animation: social-shine 3.6s ease-in-out infinite; }
+.social-twinkle { animation: social-twinkle 1.8s ease-in-out infinite; }
+@keyframes social-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes social-pulse { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(1.75); opacity: 0; } }
+@keyframes social-shine { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes social-twinkle { 0%, 100% { transform: scale(.5) rotate(0deg); opacity: .35; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .social-float, .social-halo, .social-shine::after, .social-twinkle { animation: none; } .social-halo { display: none; } }

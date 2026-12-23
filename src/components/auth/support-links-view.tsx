@@ -32,14 +32,25 @@ function ZaloLogo() {
   );
 }
 
-function SocialLink({ href, label, caption, round, children }: { href: string; label: string; caption: string; round?: boolean; children: React.ReactNode }) {
+function SocialLink({ href, label, caption, round, halo, delay, children }: { href: string; label: string; caption: string; round?: boolean; halo: string; delay: string; children: React.ReactNode }) {
+  const shape = round ? "rounded-full" : "rounded-[14px]";
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="group flex w-20 flex-col items-center gap-1.5">
-      <span className={`block h-12 w-12 overflow-hidden shadow-md ring-1 ring-black/5 transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg ${round ? "rounded-full" : "rounded-[14px]"}`}>
-        {children}
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} style={{ animationDelay: delay }} className="social-float group flex w-20 flex-col items-center gap-1.5">
+      <span className="relative block h-12 w-12 transition-transform duration-300 group-hover:scale-110 group-active:scale-95">
+        <span aria-hidden className={`social-halo absolute inset-0 ${shape}`} style={{ "--halo": halo, animationDelay: delay } as React.CSSProperties} />
+        <span className={`social-shine relative block h-full w-full overflow-hidden shadow-md ring-1 ring-black/5 group-hover:shadow-xl ${shape}`}>{children}</span>
       </span>
-      <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground">{caption}</span>
+      <span className="text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">{caption}</span>
     </a>
+  );
+}
+
+/** Ngôi sao nhỏ lấp lánh nằm giữa hai biểu tượng. */
+function Sparkle() {
+  return (
+    <svg viewBox="0 0 24 24" className="social-twinkle mt-3 h-5 w-5 self-start text-gold" aria-hidden>
+      <path fill="currentColor" d="M12 1.500 14.300 9.700 22.500 12 14.300 14.300 12 22.500 9.700 14.300 1.500 12 9.700 9.700z" />
+    </svg>
   );
 }
 
@@ -48,9 +59,10 @@ export function SupportLinksView({ facebook, zalo }: SupportLinks) {
   return (
     <footer className="mt-10 flex flex-col items-center gap-4 text-center">
       <p className="text-sm text-muted-foreground">Cần hỗ trợ? Liên hệ {BRAND_OWNER}</p>
-      <div className="flex justify-center gap-4">
-        {facebook && <SocialLink href={facebook} label={`Facebook của ${BRAND_OWNER}`} caption="Facebook" round><FacebookLogo /></SocialLink>}
-        {zalo && <SocialLink href={zalo} label={`Zalo của ${BRAND_OWNER}`} caption="Zalo"><ZaloLogo /></SocialLink>}
+      <div className="flex items-start justify-center gap-3">
+        {facebook && <SocialLink href={facebook} label={`Facebook của ${BRAND_OWNER}`} caption="Facebook" round halo="#1877F2" delay="0s"><FacebookLogo /></SocialLink>}
+        {facebook && zalo && <Sparkle />}
+        {zalo && <SocialLink href={zalo} label={`Zalo của ${BRAND_OWNER}`} caption="Zalo" halo="#0068FF" delay="-1.6s"><ZaloLogo /></SocialLink>}
       </div>
     </footer>
   );
