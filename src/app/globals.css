@@ -76,3 +76,10 @@ nextjs-portal { display: none !important; }
     box-shadow: 0 2px 6px rgb(122 26 51 / .2);
   }
 }
+
+/* Điện thoại: chữ ô nhập tối thiểu 16px để iPhone không tự phóng to khi bấm vào */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
+  .hl-tree { width: 76px !important; height: 104px !important; bottom: 76px !important; right: 8px !important; }
+  .hl-hello { bottom: 12px !important; right: 12px !important; padding: 6px 14px !important; font-size: 13px; }
+}

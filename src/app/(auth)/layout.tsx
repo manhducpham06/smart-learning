@@ -10,7 +10,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <Brand className="absolute left-8 top-7 z-10" />
       </aside>
       <main className="flex items-center justify-center px-5 py-12">
-        <div className="w-full max-w-md">{children}</div>
+        <div className="w-full max-w-md">
+          <Brand className="mb-8 lg:hidden" />
+          {children}
+        </div>
       </main>
     </div>
   );

@@ -140,21 +140,21 @@ export function ExamTable({ docs, cats, userId, isAdmin }: { docs: Exam[]; cats:
       </div>
 
       <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-[860px] border-collapse text-sm">
-          <thead className="bg-secondary text-left">
+        <table className="w-full border-collapse text-sm md:min-w-[860px]">
+          <thead className="hidden bg-secondary text-left md:table-header-group">
             <tr>{["STT", "Tên đề", "Đáp án", "Kỳ thi", "Số trang", "Dung lượng", "Ngày đăng", "Thao tác"].map((h) => <th key={h} scope="col" className={cell}>{h}</th>)}</tr>
           </thead>
-          <tbody>
-            {sorted.length === 0 && <tr><td colSpan={8} className={`${cell} text-center text-muted-foreground`}>{docs.length ? "Không có đề phù hợp. Thử đổi bộ lọc." : isAdmin ? "Chưa có đề nào. Mở “Tải đề lên” để thêm." : "Quản trị viên chưa đăng đề nào."}</td></tr>}
+          <tbody className="block md:table-row-group">
+            {sorted.length === 0 && <tr className="block md:table-row"><td colSpan={8} className={`${cell} block text-center text-muted-foreground md:table-cell`}>{docs.length ? "Không có đề phù hợp. Thử đổi bộ lọc." : isAdmin ? "Chưa có đề nào. Mở “Tải đề lên” để thêm." : "Quản trị viên chưa đăng đề nào."}</td></tr>}
             {sorted.map((g) => (
               <Fragment key={`${g.subject}|${g.chapter}`}>
-                <tr className="bg-accent text-accent-foreground"><th colSpan={8} scope="colgroup" className={`${cell} text-left`}>{g.subject}: {g.chapter} ({g.rows.length} đề)</th></tr>
+                <tr className="block bg-accent text-accent-foreground md:table-row"><th colSpan={8} scope="colgroup" className={`${cell} block text-left md:table-cell`}>{g.subject}: {g.chapter} ({g.rows.length} đề)</th></tr>
                 {[...g.rows].sort((a, b) => (a.sort_order ?? 1e9) - (b.sort_order ?? 1e9) || vi(a.title, b.title)).map((d) => (
-                  <tr key={d.id} className="hover:bg-secondary/50">
-                    <td className={`${cell} w-24 text-center tabular-nums`}>
+                  <tr key={d.id} className="grid grid-cols-2 gap-x-3 border-b p-3 hover:bg-secondary/50 md:table-row md:border-0 md:p-0">
+                    <td data-label="STT" className={`${cell} md:w-24 md:text-center tabular-nums block !border-0 !px-1 !py-1.5 before:mb-0.5 before:block before:text-xs before:font-semibold before:uppercase before:text-muted-foreground before:content-[attr(data-label)] md:table-cell md:!border md:!px-3 md:!py-2 md:before:hidden`}>
                       {edit?.id === d.id ? <Input type="number" min={1} aria-label="Số thứ tự" value={edit.order} onKeyDown={keys} onChange={(e) => setEdit({ ...edit, order: e.target.value })} /> : d.sort_order ?? "–"}
                     </td>
-                    <td className={cell}>
+                    <td data-label="Tên đề" className={`col-span-2 md:col-span-1 ${cell} block !border-0 !px-1 !py-1.5 before:mb-0.5 before:block before:text-xs before:font-semibold before:uppercase before:text-muted-foreground before:content-[attr(data-label)] md:table-cell md:!border md:!px-3 md:!py-2 md:before:hidden`}>
                       {edit?.id === d.id ? (
                         <div className="space-y-2">
                           <label className="block text-xs text-muted-foreground">Tên đề
@@ -168,12 +168,12 @@ export function ExamTable({ docs, cats, userId, isAdmin }: { docs: Exam[]; cats:
                         <p className="font-medium">{d.title} <span className="text-xs uppercase text-muted-foreground">.{d.file_ext}</span></p>
                       )}
                     </td>
-                    <td className={cell}><AnswerCell d={d} isAdmin={isAdmin} /></td>
-                    <td className={cell}>{name(d.exam_id) || "–"}</td>
-                    <td className={cell}>{d.page_count ?? "–"}</td>
-                    <td className={cell}>{formatBytes(d.file_size)}</td>
-                    <td className={cell}>{formatDate(d.created_at)}</td>
-                    <td className={cell}>
+                    <td data-label="Đáp án" className={`col-span-2 md:col-span-1 ${cell} block !border-0 !px-1 !py-1.5 before:mb-0.5 before:block before:text-xs before:font-semibold before:uppercase before:text-muted-foreground before:content-[attr(data-label)] md:table-cell md:!border md:!px-3 md:!py-2 md:before:hidden`}><AnswerCell d={d} isAdmin={isAdmin} /></td>
+                    <td data-label="Kỳ thi" className={`${cell} block !border-0 !px-1 !py-1.5 before:mb-0.5 before:block before:text-xs before:font-semibold before:uppercase before:text-muted-foreground before:content-[attr(data-label)] md:table-cell md:!border md:!px-3 md:!py-2 md:before:hidden`}>{name(d.exam_id) || "–"}</td>
+                    <td data-label="Số trang" className={`${cell} block !border-0 !px-1 !py-1.5 before:mb-0.5 before:block before:text-xs before:font-semibold before:uppercase before:text-muted-foreground before:content-[attr(data-label)] md:table-cell md:!border md:!px-3 md:!py-2 md:before:hidden`}>{d.page_count ?? "–"}</td>
+                    <td data-label="Dung lượng" className={`${cell} block !border-0 !px-1 !py-1.5 before:mb-0.5 before:block before:text-xs before:font-semibold before:uppercase before:text-muted-foreground before:content-[attr(data-label)] md:table-cell md:!border md:!px-3 md:!py-2 md:before:hidden`}>{formatBytes(d.file_size)}</td>
+                    <td data-label="Ngày đăng" className={`${cell} block !border-0 !px-1 !py-1.5 before:mb-0.5 before:block before:text-xs before:font-semibold before:uppercase before:text-muted-foreground before:content-[attr(data-label)] md:table-cell md:!border md:!px-3 md:!py-2 md:before:hidden`}>{formatDate(d.created_at)}</td>
+                    <td data-label="Thao tác" className={`col-span-2 md:col-span-1 ${cell} block !border-0 !px-1 !py-1.5 before:mb-0.5 before:block before:text-xs before:font-semibold before:uppercase before:text-muted-foreground before:content-[attr(data-label)] md:table-cell md:!border md:!px-3 md:!py-2 md:before:hidden`}>
                       <div className="flex items-center gap-3 whitespace-nowrap">
                         {canPreviewInline(d.file_ext) && <a className="text-primary underline" target="_blank" rel="noopener noreferrer" href={`/api/documents/${d.id}/download?inline=1`}>Xem</a>}
                         <a className="text-primary underline" href={`/api/documents/${d.id}/download`}>Tải về</a>
