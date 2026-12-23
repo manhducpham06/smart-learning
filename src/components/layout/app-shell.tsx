@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, LogOut, Menu, Settings, X } from "lucide-react";
+import { Bell, LogOut, Menu, MoreHorizontal, Settings, X } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-config";
@@ -85,6 +85,26 @@ export function AppShell({ fullName, role, approved, unread, logout, children }:
     </div>
   );
 
+  const TAB_HREFS = ["/dashboard", "/courses", "/documents", "/exams"];
+  const tabs = TAB_HREFS.map((h) => items.find((i) => i.href === h)).filter((i): i is NonNullable<typeof i> => !!i);
+  const tabBar = (
+    <nav aria-label="Menu nhanh" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur lg:hidden">
+      {tabs.map(({ href, label, icon: Icon }) => {
+        const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
+        return (
+          <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", active ? "text-primary" : "text-muted-foreground")}>
+            <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", active && "bg-accent")}><Icon className="h-5 w-5" aria-hidden /></span>
+            <span className="max-w-full truncate px-1">{label.replace("Đề thi theo chương", "Đề thi").replace("Tài liệu chung", "Tài liệu")}</span>
+          </Link>
+        );
+      })}
+      <button type="button" onClick={() => setOpen(true)} className="flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground">
+        <span className="grid h-7 w-12 place-items-center rounded-full"><MoreHorizontal className="h-5 w-5" aria-hidden /></span>
+        Thêm
+      </button>
+    </nav>
+  );
+
   const panel = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="px-5 py-5"><Brand href="/dashboard" tone="light" /></div>
@@ -116,8 +136,9 @@ export function AppShell({ fullName, role, approved, unread, logout, children }:
             {unread > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-primary" />}
           </Link>
         </header>
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 lg:py-8">{children}</main>
       </div>
+      {tabBar}
     </div>
   );
 }

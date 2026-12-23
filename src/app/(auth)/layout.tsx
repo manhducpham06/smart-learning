@@ -1,4 +1,5 @@
 import { Brand } from "@/components/brand";
+import { SupportLinksFooter } from "@/components/auth/support-links";
 import { StudyAnimation } from "@/components/auth/study-animation";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -9,11 +10,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <StudyAnimation className="absolute inset-0 h-full w-full" />
         <Brand className="absolute left-8 top-7 z-10" />
       </aside>
-      <main className="flex items-center justify-center px-5 py-12">
-        <div className="w-full max-w-md">
+      <main className="flex flex-col items-center px-5 py-10">
+        <div className="my-auto w-full max-w-md">
           <Brand className="mb-8 lg:hidden" />
           {children}
         </div>
+        <SupportLinksFooter />
       </main>
     </div>
   );

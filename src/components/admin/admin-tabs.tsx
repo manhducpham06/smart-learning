@@ -10,6 +10,7 @@ const TABS = [
   { href: "/admin/curriculum", label: "Chương trình" },
   { href: "/admin/documents", label: "Tài liệu chung" },
   { href: "/admin/announcements", label: "Thông báo & đếm ngược" },
+  { href: "/admin/contact", label: "Liên hệ hỗ trợ" },
 ];
 
 export function AdminTabs() {

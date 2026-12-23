@@ -80,9 +80,9 @@ nextjs-portal { display: none !important; }
 /* Điện thoại: chữ ô nhập tối thiểu 16px để iPhone không tự phóng to khi bấm vào */
 @media (max-width: 767px) {
   input, select, textarea { font-size: 16px !important; }
-  .hl-tree { width: 76px !important; height: 104px !important; bottom: 76px !important; right: 8px !important; }
-  .hl-hello { bottom: 12px !important; right: 12px !important; padding: 6px 14px !important; font-size: 13px; }
+  .hl-tree { width: 64px !important; height: 88px !important; bottom: calc(132px + env(safe-area-inset-bottom)) !important; right: 8px !important; }
+  .hl-hello { bottom: calc(76px + env(safe-area-inset-bottom)) !important; right: 12px !important; padding: 6px 14px !important; font-size: 13px; }
 }
 
-/* Không cho trang tràn ngang: tránh việc điện thoại tự thu nhỏ cả trang */
-html, body { overflow-x: clip; }
+/* Ô trong lưới được phép co lại, chữ dài không kéo rộng cả trang */
+.grid > * { min-width: 0; }

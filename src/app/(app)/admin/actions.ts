@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { DOCUMENT_TYPES, getExt, VIDEO_TYPES } from "@/lib/files";
 import { verifyUploadedObject } from "@/lib/upload-server";
+import { normalizeFacebook, normalizeZalo } from "@/lib/support-links";
 import type { ActionResult } from "@/lib/types";
 import { announcementSchema, chapterSchema, classSchema, countdownSchema, lessonSchema } from "@/lib/validation/content";
 
@@ -365,4 +366,22 @@ export async function deleteCategoryAction(id: string): Promise<R> {
   const { error } = await sb.from("doc_categories").delete().eq("id", id);
   if (error) return fail("Không xóa được");
   refresh(); return ok();
+}
+
+/** Lưu link Facebook và Zalo hiển thị ở màn hình đăng nhập. */
+export async function saveSupportLinksAction(facebook: string, zalo: string): Promise<R> {
+  const sb = await ctx();
+  const fb = normalizeFacebook(facebook);
+  if (fb === null) return fail("Link Facebook không hợp lệ. Hãy dán link trang cá nhân dạng https://facebook.com/...");
+  const zl = normalizeZalo(zalo);
+  if (zl === null) return fail("Zalo không hợp lệ. Hãy nhập số điện thoại hoặc link dạng https://zalo.me/...");
+  const now = new Date().toISOString();
+  const { error } = await sb.from("site_settings").upsert([
+    { key: "facebook_url", value: fb, updated_at: now },
+    { key: "zalo_url", value: zl, updated_at: now },
+  ]);
+  if (error) return fail("Không lưu được. Hãy chắc chắn đã chạy file SQL 0013_site_settings.sql trong Supabase.");
+  revalidatePath("/login");
+  revalidatePath("/register");
+  return ok();
 }
