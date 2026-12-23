@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { passwordStrength } from "@/lib/validation/auth";
 import { cn } from "@/lib/utils";
 import { registerAction } from "../actions";
@@ -54,8 +55,8 @@ export default function RegisterPage() {
 
       <div className="space-y-1.5">
         <Label htmlFor="password">Mật khẩu</Label>
-        <Input
-          id="password" name="password" type="password" autoComplete="new-password" required
+        <PasswordInput
+          id="password" name="password" autoComplete="new-password" required
           value={pw} onChange={(e) => setPw(e.target.value)} aria-describedby="pw-hint"
         />
         {pw && (
@@ -74,7 +75,7 @@ export default function RegisterPage() {
 
       <div className="space-y-1.5">
         <Label htmlFor="confirmPassword">Nhập lại mật khẩu</Label>
-        <Input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" required />
+        <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" required />
         <FieldError errors={state.fieldErrors?.confirmPassword} />
       </div>
 

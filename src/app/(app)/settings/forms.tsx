@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { changePasswordAction, updateNameAction } from "./actions";
 
 function Msg({ ok, message }: { ok?: boolean; message?: string }) {
@@ -25,8 +26,8 @@ export function PasswordForm() {
   const [s, action, pending] = useActionState(changePasswordAction, {});
   return (
     <form action={action} className="space-y-3">
-      <div><Label htmlFor="password">Mật khẩu mới</Label><Input id="password" name="password" type="password" autoComplete="new-password" className="mt-1.5" /><FieldError errors={s.fieldErrors?.password} /></div>
-      <div><Label htmlFor="confirm">Nhập lại mật khẩu</Label><Input id="confirm" name="confirm" type="password" autoComplete="new-password" className="mt-1.5" /><FieldError errors={s.fieldErrors?.confirm} /></div>
+      <div><Label htmlFor="password">Mật khẩu mới</Label><PasswordInput id="password" name="password" autoComplete="new-password" wrapperClassName="mt-1.5" /><FieldError errors={s.fieldErrors?.password} /></div>
+      <div><Label htmlFor="confirm">Nhập lại mật khẩu</Label><PasswordInput id="confirm" name="confirm" autoComplete="new-password" wrapperClassName="mt-1.5" /><FieldError errors={s.fieldErrors?.confirm} /></div>
       <Msg ok={s.ok} message={s.message} />
       <Button type="submit" loading={pending}>Đổi mật khẩu</Button>
     </form>

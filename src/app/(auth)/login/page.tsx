@@ -5,6 +5,7 @@ import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { loginAction } from "../actions";
 
 const URL_ERRORS: Record<string, string> = {
@@ -42,7 +43,7 @@ function LoginForm() {
           <Label htmlFor="password">Mật khẩu</Label>
           <Link href="/forgot-password" className="text-xs text-primary hover:underline">Quên mật khẩu?</Link>
         </div>
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required />
         <FieldError errors={state.fieldErrors?.password} />
       </div>
 

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { resetPasswordAction } from "../actions";
 
 export default function ResetPasswordPage() {
@@ -21,12 +22,12 @@ export default function ResetPasswordPage() {
 
       <div className="space-y-1.5">
         <Label htmlFor="password">Mật khẩu mới</Label>
-        <Input id="password" name="password" type="password" autoComplete="new-password" required />
+        <PasswordInput id="password" name="password" autoComplete="new-password" required />
         <FieldError errors={state.fieldErrors?.password} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="confirmPassword">Nhập lại mật khẩu mới</Label>
-        <Input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" required />
+        <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" required />
         <FieldError errors={state.fieldErrors?.confirmPassword} />
       </div>
       <Button type="submit" className="w-full" loading={pending}>Cập nhật mật khẩu</Button>
