@@ -14,9 +14,16 @@ const nextConfig = {
   },
   experimental: {
     serverActions: { bodySizeLimit: "4mb" },
+    // Nhúng CSS thẳng vào trang để trình duyệt trong Zalo, Messenger... vẫn có giao diện dù không tải được file CSS riêng
+    inlineCss: true,
   },
   async headers() {
     return [
+      {
+        // Trang HTML không lưu đệm, tránh trình duyệt trong ứng dụng giữ bản cũ
+        source: "/((?!_next/static|_next/image|animations|icon.svg).*)",
+        headers: [{ key: "Cache-Control", value: "no-store, must-revalidate" }],
+      },
       {
         source: "/(.*)",
         headers: [

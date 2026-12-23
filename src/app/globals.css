@@ -83,3 +83,6 @@ nextjs-portal { display: none !important; }
   .hl-tree { width: 76px !important; height: 104px !important; bottom: 76px !important; right: 8px !important; }
   .hl-hello { bottom: 12px !important; right: 12px !important; padding: 6px 14px !important; font-size: 13px; }
 }
+
+/* Không cho trang tràn ngang: tránh việc điện thoại tự thu nhỏ cả trang */
+html, body { overflow-x: clip; }
