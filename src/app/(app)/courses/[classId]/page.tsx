@@ -4,17 +4,21 @@ import { CheckCircle2, ChevronLeft, Lock, PlayCircle } from "lucide-react";
 import { EmptyState } from "@/components/ui/card";
 import { LockedNotice, PageHeader } from "@/components/ui/misc";
 import { isMember, requireUser } from "@/lib/auth";
-import { getClassTree } from "@/lib/curriculum";
+import { ClassLockPanel } from "@/components/courses/class-lock-panel";
+import { getAccessStates, getClassTree } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 
 export default async function ClassPage({ params }: { params: Promise<{ classId: string }> }) {
   const { classId } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(classId)) notFound();
-  const { profile } = await requireUser();
+  const { user, profile } = await requireUser();
   const member = isMember(profile);
   const [tree] = await getClassTree({ classId });
   if (!tree) notFound();
+
+  const state = (await getAccessStates([tree], { userId: user.id, isAdmin: profile.role === "admin", member })).get(tree.id) ?? "open";
+  const blocked = state !== "open";
 
   const supabase = await createClient();
   const ids = tree.chapters.flatMap((c) => c.lessons.map((l) => l.id));
@@ -30,6 +34,7 @@ export default async function ClassPage({ params }: { params: Promise<{ classId:
       <Link href="/courses" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ChevronLeft className="h-4 w-4" aria-hidden />Tất cả khóa học</Link>
       <PageHeader title={tree.name} description={tree.description ?? undefined} />
       {!member && <LockedNotice className="mb-6" />}
+      {member && blocked && <div className="mb-6"><ClassLockPanel classId={tree.id} className={tree.name} status={state as "none" | "pending" | "rejected"} /></div>}
       {tree.chapters.length === 0 ? (
         <EmptyState icon={<PlayCircle className="h-6 w-6" />} title="Lớp này chưa có chương" description="Quản trị viên đang chuẩn bị nội dung." />
       ) : (
@@ -56,7 +61,7 @@ export default async function ClassPage({ params }: { params: Promise<{ classId:
                             {l.lesson_date && <span className="block text-xs text-muted-foreground">{formatDate(l.lesson_date)}</span>}
                           </span>
                           {review.has(l.id) && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">Cần ôn lại</span>}
-                          {!member ? <Lock className="h-4 w-4 text-muted-foreground" aria-label="Đang khóa" />
+                          {!member || blocked ? <Lock className="h-4 w-4 text-muted-foreground" aria-label="Đang khóa" />
                             : done.has(l.id) ? <CheckCircle2 className="h-5 w-5 text-mint" aria-label="Đã hoàn thành" />
                             : <PlayCircle className="h-5 w-5 text-primary" aria-hidden />}
                         </Link>

@@ -1,4 +1,4 @@
-export type ClassRow = { id: string; name: string; description: string | null; position: number; is_published: boolean };
+export type ClassRow = { id: string; name: string; description: string | null; position: number; is_published: boolean; is_locked?: boolean };
 export type ChapterRow = { id: string; class_id: string; name: string; position: number };
 export type LessonRow = {
   id: string; chapter_id: string; title: string; description: string | null;

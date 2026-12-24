@@ -14,7 +14,7 @@ import { useAct } from "./use-act";
 
 type Lesson = { id: string; title: string; is_published: boolean };
 type Chapter = { id: string; name: string; lessons: Lesson[] };
-export type EditorClass = { id: string; name: string; description: string | null; is_published: boolean; chapters: Chapter[] };
+export type EditorClass = { id: string; name: string; description: string | null; is_published: boolean; is_locked: boolean; chapters: Chapter[] };
 
 function move<T extends { id: string }>(list: T[], id: string, dir: -1 | 1): string[] | null {
   const i = list.findIndex((x) => x.id === id);
@@ -34,7 +34,7 @@ function Arrows({ onUp, onDown, first, last, disabled }: { onUp: () => void; onD
   );
 }
 
-export function CurriculumEditor({ classes, current }: { classes: { id: string; name: string; is_published: boolean }[]; current: EditorClass | null }) {
+export function CurriculumEditor({ classes, current }: { classes: { id: string; name: string; is_published: boolean; is_locked: boolean }[]; current: EditorClass | null }) {
   const { act, pending } = useAct();
   const [newClass, setNewClass] = useState("");
   const [newChapter, setNewChapter] = useState("");
@@ -47,7 +47,7 @@ export function CurriculumEditor({ classes, current }: { classes: { id: string; 
       <section aria-label="Danh sách lớp" className="flex flex-wrap items-center gap-2">
         {classes.map((c) => (
           <Link key={c.id} href={`/admin/curriculum?class=${c.id}`} className={cn("rounded-full border px-4 py-1.5 text-sm", current?.id === c.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary", !c.is_published && "opacity-60")}>
-            {c.name}{!c.is_published && " (ẩn)"}
+            {c.is_locked && "🔒 "}{c.name}{!c.is_published && " (ẩn)"}
           </Link>
         ))}
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const n = newClass.trim(); if (n) act(() => createClassAction({ name: n }), "Đã tạo lớp", () => setNewClass("")); }}>
@@ -79,6 +79,9 @@ export function CurriculumEditor({ classes, current }: { classes: { id: string; 
               <>
                 <div className="min-w-0 flex-1"><h2 className="font-semibold">{current.name}</h2>{current.description && <p className="text-sm text-muted-foreground">{current.description}</p>}</div>
                 <Button size="sm" variant="outline" onClick={() => setEditClass({ name: current.name, description: current.description ?? "" })}><Pencil className="h-3.5 w-3.5" aria-hidden />Sửa</Button>
+                <Button size="sm" variant="outline" disabled={pending} onClick={() => act(() => updateClassAction(current.id, { name: current.name, description: current.description ?? "", is_locked: !current.is_locked }), current.is_locked ? "Đã mở khóa khóa học" : "Đã khóa khóa học. Học viên cần gửi yêu cầu để xem.")}>
+                  {current.is_locked ? "🔓 Mở khóa" : "🔒 Khóa khóa học"}
+                </Button>
                 <Button size="sm" variant="outline" disabled={pending} onClick={() => act(() => updateClassAction(current.id, { name: current.name, description: current.description ?? "", is_published: !current.is_published }), current.is_published ? "Đã ẩn lớp" : "Đã hiển thị lớp")}>
                   {current.is_published ? <><EyeOff className="h-3.5 w-3.5" aria-hidden />Ẩn lớp</> : <><Eye className="h-3.5 w-3.5" aria-hidden />Hiện lớp</>}
                 </Button>

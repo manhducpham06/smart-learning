@@ -5,7 +5,8 @@ import { Brand } from "@/components/brand";
 import { LessonSidebar } from "@/components/learn/lesson-sidebar";
 import { LessonWorkspace, type WFile, type WVideo } from "@/components/learn/lesson-workspace";
 import { isMember, requireUser } from "@/lib/auth";
-import { flattenLessons, getClassTree } from "@/lib/curriculum";
+import { ClassLockPanel } from "@/components/courses/class-lock-panel";
+import { flattenLessons, getAccessStates, getClassTree } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 
@@ -25,6 +26,25 @@ export default async function LearnPage({ params }: { params: Promise<{ lessonId
 
   const [tree] = await getClassTree({ classId: chapter.class_id });
   if (!tree) notFound();
+  // Khóa học bị khóa: chỉ người đã được admin duyệt mới xem được nội dung bài giảng
+  if (member && tree.is_locked && profile.role !== "admin") {
+    const { data: allowed } = await supabase.rpc("has_class_access", { p_class_id: chapter.class_id });
+    if (allowed !== true) {
+      const status = (await getAccessStates([tree], { userId: user.id, isAdmin: false, member })).get(tree.id);
+      return (
+        <>
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-sidebar px-4 text-sidebar-foreground">
+            <Link href={`/courses/${chapter.class_id}`} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm hover:bg-white/10"><ArrowLeft className="h-4 w-4" aria-hidden />Về khóa học</Link>
+            <div className="ml-auto"><Brand href="/dashboard" tone="light" className="[&>span:last-child]:hidden sm:[&>span:last-child]:inline" /></div>
+          </header>
+          <main className="mx-auto max-w-xl px-4 py-12">
+            <ClassLockPanel classId={chapter.class_id} className={tree.name} status={status === "pending" || status === "rejected" ? status : "none"} />
+          </main>
+        </>
+      );
+    }
+  }
+
   const flat = flattenLessons(tree);
   const idx = flat.findIndex((l) => l.id === lessonId);
 

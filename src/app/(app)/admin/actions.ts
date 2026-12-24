@@ -88,12 +88,13 @@ export async function createClassAction(input: { name: string; description?: str
   if (error) return fail(error.code === "23505" ? "Tên lớp đã tồn tại" : "Không tạo được lớp");
   refresh(); return { ok: true, id: data.id as string };
 }
-export async function updateClassAction(id: string, input: { name: string; description?: string; is_published?: boolean }): Promise<R> {
+export async function updateClassAction(id: string, input: { name: string; description?: string; is_published?: boolean; is_locked?: boolean }): Promise<R> {
   const sb = await ctx();
   const p = classSchema.safeParse(input);
   if (!p.success || !uuid.safeParse(id).success) return fail(p.success ? "Mã không hợp lệ" : firstError(p.error));
   const patch: Record<string, unknown> = { ...p.data };
   if (typeof input.is_published === "boolean") patch.is_published = input.is_published;
+  if (typeof input.is_locked === "boolean") patch.is_locked = input.is_locked;
   const { error } = await sb.from("classes").update(patch).eq("id", id);
   if (error) return fail(error.code === "23505" ? "Tên lớp đã tồn tại" : "Không lưu được");
   refresh(); return ok();
@@ -384,4 +385,24 @@ export async function saveSupportLinksAction(facebook: string, zalo: string): Pr
   revalidatePath("/login");
   revalidatePath("/register");
   return ok();
+}
+
+/** Duyệt hoặc từ chối yêu cầu mở khóa của học viên. */
+export async function decideClassAccessAction(id: string, decision: "approved" | "rejected"): Promise<R> {
+  const sb = await ctx();
+  if (!uuid.safeParse(id).success || (decision !== "approved" && decision !== "rejected")) return fail("Dữ liệu không hợp lệ");
+  const { error } = await sb.from("class_access").update({ status: decision, decided_at: new Date().toISOString() }).eq("id", id);
+  if (error) return fail("Không lưu được");
+  revalidatePath("/courses");
+  refresh(); return ok();
+}
+
+/** Thu hồi quyền xem (xóa dòng duyệt); học viên phải gửi yêu cầu lại. */
+export async function revokeClassAccessAction(id: string): Promise<R> {
+  const sb = await ctx();
+  if (!uuid.safeParse(id).success) return fail("Dữ liệu không hợp lệ");
+  const { error } = await sb.from("class_access").delete().eq("id", id);
+  if (error) return fail("Không thu hồi được");
+  revalidatePath("/courses");
+  refresh(); return ok();
 }
