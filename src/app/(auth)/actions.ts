@@ -76,6 +76,14 @@ export async function registerAction(_prev: ActionState, formData: FormData): Pr
     if (error.code === "weak_password") {
       return { fieldErrors: { password: ["Mật khẩu quá yếu, hãy chọn mật khẩu khác"] } };
     }
+    // Ghi mã lỗi thật vào nhật ký máy chủ (Vercel → Logs) để dễ tìm nguyên nhân
+    console.error("signUp thất bại:", error.status, error.code, error.message);
+    if (error.code === "over_email_send_rate_limit" || error.status === 429) {
+      return { message: "Hệ thống gửi email xác nhận đang quá tải. Vui lòng thử lại sau khoảng 1 giờ." };
+    }
+    if (error.code === "signup_disabled") {
+      return { message: "Hiện chưa mở đăng ký tài khoản mới." };
+    }
     return { message: "Không thể tạo tài khoản lúc này. Vui lòng thử lại sau." };
   }
 
