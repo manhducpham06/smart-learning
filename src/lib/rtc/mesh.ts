@@ -153,16 +153,22 @@ export class RoomMesh {
     for (const c of rec.pendingIce.splice(0)) await rec.pc.addIceCandidate(c).catch(() => {});
   }
 
-  /** Giảm chất lượng khi phòng đông để mạng không bị quá tải. */
+  /** Phòng càng đông thì mỗi luồng gửi đi càng nhẹ, để mạng của người dùng không bị quá tải. */
   private tuneBitrate() {
-    const n = this.recs.size;
-    const max = n >= 5 ? 220_000 : n >= 3 ? 350_000 : 600_000;
+    const n = this.recs.size + 1;
+    const q = n <= 2 ? { kbps: 1500, scale: 1, fps: 30 }
+      : n <= 3 ? { kbps: 900, scale: 1, fps: 30 }
+      : n <= 5 ? { kbps: 500, scale: 1.5, fps: 24 }
+      : n <= 8 ? { kbps: 280, scale: 2, fps: 20 }
+      : n <= 12 ? { kbps: 160, scale: 2.5, fps: 15 }
+      : { kbps: 90, scale: 3, fps: 10 };
     for (const rec of this.recs.values()) {
-      if (rec.pc.connectionState !== "connected") continue;
-      if (!rec.video) continue;
+      if (!rec.video || rec.pc.connectionState !== "connected") continue;
       const p = rec.video.getParameters();
       if (!p.encodings?.length) p.encodings = [{}];
-      p.encodings[0].maxBitrate = max;
+      p.encodings[0].maxBitrate = q.kbps * 1000;
+      p.encodings[0].scaleResolutionDownBy = q.scale;
+      p.encodings[0].maxFramerate = q.fps;
       void rec.video.setParameters(p).catch(() => {});
     }
   }

@@ -19,14 +19,14 @@ export class SupabaseSignal implements Signal {
   private me: Peer = { id: "", name: "" };
   private msgCb: (m: SigMsg) => void = () => {};
   private peersCb: (p: Peer[]) => void = () => {};
-  constructor(private roomId: string) {}
+  constructor(private roomId: string, private key: string) {}
 
   onMessage(cb: (m: SigMsg) => void) { this.msgCb = cb; }
   onPeers(cb: (p: Peer[]) => void) { this.peersCb = cb; }
 
   join(me: Peer) {
     this.me = me;
-    const ch = createClient().channel(`room:${this.roomId}`, { config: { broadcast: { self: false }, presence: { key: me.id } } });
+    const ch = createClient().channel(`room:${this.roomId}:${this.key}`, { config: { broadcast: { self: false }, presence: { key: me.id } } });
     this.ch = ch;
     ch.on("broadcast", { event: "sig" }, ({ payload }) => {
       const m = payload as SigMsg;

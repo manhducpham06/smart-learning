@@ -42,8 +42,8 @@ const CSS = `
 @keyframes hl-fall{to{transform:translate(60px,110vh) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.hl i,`;
 
-// Màn hình đăng nhập, đăng ký giữ nguyên, không có hiệu ứng.
-const PLAIN_PAGES = ["/login", "/register", "/forgot-password", "/reset-password"];
+// Màn hình đăng nhập, đăng ký và phòng gọi video giữ nguyên, không có hiệu ứng.
+const PLAIN_PAGES = ["/login", "/register", "/forgot-password", "/reset-password", "/rooms/"];
 
 export function HolidayEffects() {
   const pathname = usePathname();

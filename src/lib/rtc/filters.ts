@@ -1,9 +1,10 @@
 import type { AvatarKind } from "./avatar3d";
+import { createBeautyGL } from "./beauty-gl";
 
 export type FilterMode = { kind: "none" } | { kind: "beauty"; level: number } | { kind: "avatar"; avatar: AvatarKind };
 export type FilterResult = { track: MediaStreamTrack | null; warning?: string };
 
-const W = 640, H = 360, FPS = 24;
+const W = 640, H = 360, FPS = 30;
 
 /** Biến luồng camera thành luồng đã xử lý: làm đẹp da hoặc nhân vật hoạt hình 3D. */
 export class CameraFilter {
@@ -51,28 +52,34 @@ export class CameraFilter {
     this.stop = () => { alive = false; cancelAnimationFrame(id); };
   }
 
-  /** Làm mềm da, sáng và ấm hơn: trộn ảnh gốc với bản mờ rồi phủ màu nhẹ (chạy được cả trên Safari). */
+  /** Làm đẹp: ưu tiên WebGL (giữ nét, chỉ làm mịn vùng da); không có WebGL thì dùng cách nhẹ hơn. */
   private beauty() {
     const c = this.makeCanvas();
+    c.width = 1280; c.height = 720;
+    const gl = createBeautyGL(c);
+    if (gl) {
+      this.loop(() => { if (this.video.readyState >= 2) gl.draw(this.video, this.level); });
+      const prev = this.stop;
+      this.stop = () => { prev?.(); gl.dispose(); };
+      return c.captureStream(FPS).getVideoTracks()[0];
+    }
     const ctx = c.getContext("2d")!;
     const small = document.createElement("canvas");
-    small.width = W / 4; small.height = H / 4;
     const sctx = small.getContext("2d")!;
     this.loop(() => {
-      if (this.video.readyState < 2) return;
-      const k = this.level;
-      ctx.globalCompositeOperation = "source-over";
+      const vw = this.video.videoWidth, vh = this.video.videoHeight;
+      if (this.video.readyState < 2 || !vw) return;
+      if (c.width !== vw) { c.width = vw; c.height = vh; small.width = vw / 2; small.height = vh / 2; }
       ctx.globalAlpha = 1;
-      ctx.drawImage(this.video, 0, 0, W, H);
+      ctx.drawImage(this.video, 0, 0);
       sctx.drawImage(this.video, 0, 0, small.width, small.height);
-      ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.globalAlpha = 0.25 + 0.5 * k;
-      ctx.drawImage(small, 0, 0, W, H);
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.12 + 0.2 * this.level;
+      ctx.drawImage(small, 0, 0, c.width, c.height);
       ctx.globalCompositeOperation = "screen";
-      ctx.fillStyle = `rgba(255, 214, 200, ${0.06 + 0.14 * k})`;
-      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = `rgba(255, 220, 205, ${0.04 + 0.08 * this.level})`;
+      ctx.fillRect(0, 0, c.width, c.height);
       ctx.globalCompositeOperation = "source-over";
     });
     return c.captureStream(FPS).getVideoTracks()[0];
